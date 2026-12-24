@@ -96,6 +96,26 @@ npx --yes tsx scripts/generate-seed.ts > supabase/seed_catalogo_demo.sql
 
 ---
 
+## Passo 7 — Tornar-se administrador (após criar a conta)
+
+1. Crie sua conta normalmente (Passo 5).
+2. No SQL Editor, rode (troque o e-mail pelo seu):
+
+```sql
+update public.user_roles
+set role = 'admin'
+where user_id = (select id from auth.users where email = 'seu@email.com');
+```
+
+3. Abra <http://localhost:3000/admin> — você verá o dashboard com números reais.
+
+Papéis: `customer` (padrão) · `support` · `manager` (opera o painel) ·
+`admin` (acesso total, inclusive Clientes). O painel é protegido por **duas
+camadas**: checagem no servidor + RLS no banco — mesmo que alguém manipule o
+frontend, o Postgres recusa escritas sem o papel certo.
+
+---
+
 ## Segurança (já implementada — não desative)
 
 - **RLS habilitado** em todas as tabelas; leitura pública só de categorias e

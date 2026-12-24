@@ -216,3 +216,94 @@ next start + smoke      # 200 em /, /produtos, /[slug] (12 SSG), /login, /cadast
 - Ainda sem tabelas: pedidos, pagamentos, fornecedores, logística, reviews
   (Fases 5–8) — novas migrations nas respectivas fases.
 - E-mail transacional (Resend) para confirmação/notificações: Fase 8.
+
+---
+
+# Relatório Técnico — Fase 4: Painel Administrativo (código)
+
+**Status:** 🟡 Código entregue e verificado até o limite sem credenciais;
+validação ao vivo do CRUD real depende do owner (Fase 3 + Passo 7 do guia).
+
+## A. Escopo entregue
+
+- **Guarda de acesso em duas camadas**: RLS (papéis manager/admin nas
+  migrations) + checagem de servidor (`authorizeAdmin`/`getAdminSession` em
+  `src/lib/auth/admin.ts`) em layout, páginas e TODAS as APIs. Nenhuma rota
+  admin fica desprotegida; sem Supabase o painel mostra aviso honesto.
+- **Dashboard** com contagens REAIS do banco (produtos/ativos/sem estoque,
+  categorias, clientes) e cards honestos apontando Fase 5/6 (pedidos) e 7
+  (fornecedores) — zero dados inventados.
+- **Produtos**: listagem com badges, criação, edição e exclusão LÓGICA.
+  Formulário completo (RHF+Zod): preço em R$ → centavos no servidor via
+  `parseBRLToCents`, SKU/slug, specs em JSON validado, flags de exibição.
+- **Categorias**: listagem, criação, edição, exclusão bloqueada se houver
+  produtos vinculados (409 explicativo).
+- **Clientes**: leitura de perfis + papéis (dados mínimos, nota LGPD).
+- **Pedidos/Fornecedores**: páginas com estado vazio honesto (tabelas criadas
+  nas Fases 5 e 7 — nada de dados de demonstração).
+- **Configurações**: status real do ambiente (host do Supabase, fonte do
+  catálogo, papel da sessão) — nunca exibe segredos.
+- **APIs Route Handlers** (`/api/admin/products`, `/api/admin/categories`,
+  com `[id]`): Zod no servidor (`adminProductApiSchema`/`adminCategoryApiSchema`),
+  mapeamento camelCase→snake_case, erros 400/401/403/404/409/503 em pt-BR,
+  exclusão lógica (`deleted_at`).
+- **Migration 0003**: amplia leitura de `profiles`/`user_roles` para manager
+  (página Clientes) mantendo escrita restrita.
+
+## B. Arquivos principais
+
+`supabase/migrations/20261224000003_politicas_admin_fase4.sql` ·
+`src/lib/auth/admin.ts` · `src/lib/data/admin.ts` ·
+`src/app/api/admin/{products,categories}/…` (4 rotas) ·
+`src/app/admin/` (layout + 11 páginas) ·
+`src/components/admin/{admin-nav,product-form,category-form,api-delete-button}.tsx` ·
+`src/lib/validations/product.ts` (+4 schemas admin) ·
+`src/lib/utils` (+`parseBRLToCents`) ·
+`tests/unit/admin-validation.test.ts` (15 testes).
+
+## C. Comandos e resultados
+
+```bash
+npx tsc --noEmit        # 0 erros
+npm run lint            # 0 problemas
+npm run test            # 53/53 (17 catálogo + 15 admin + 9 auth + 6 data + 6 formatação)
+npx next build          # OK — 41 rotas (11 admin + 8 APIs + 12 produtos SSG + loja)
+next start + smoke      # 200 em todas as 9 páginas admin com aviso honesto;
+                        # 4 APIs admin respondem 503 sem Supabase; loja 100% OK
+```
+
+## D. Problemas encontrados e resolvidos
+
+1. **Insert/update com colunas erradas**: `...parsed.data` (camelCase) direto
+   no Postgres (snake_case) → criado `toProductDbFields()` com mapeamento
+   explícito (pegaria só em runtime — revisão antes do commit).
+2. **Segmentos de página são pré-renderizados separadamente do layout** (Partial
+   Prefetching): o guard só no `layout` não impediu `adminList*` de rodar no
+   build → throw "Supabase não configurado". Corrigido com guard **no topo de
+   cada página** que busca dados (padrão do `/conta`, que já funcionava).
+3. **`export const instant = false`** adicionado a layout + 11 páginas admin:
+   é o mecanismo oficial (validado em `get-page-static-info.js` e
+   `instant-config.js: isPageAllowedToBlock`) para permitir rota bloqueante
+   quando, COM credenciais, `cookies()`/fetch rodarem no build.
+4. **Lint `react-hooks/refs`**: closures sobre `useRef` dentro de `register()`
+   → trocado por `useState` (slug auto-sugerido).
+5. **Tipos Zod×RHF**: `.optional().default()` quebra input/output do
+   zodResolver → campos `description` obrigatórios no form (default `""`).
+6. **`best_seller` vs `bestSeller`** em tabela admin (linha snake_case).
+
+## E. Limitações desta entrega (transparência)
+
+- CRUD real (insert/update/delete no Postgres) e guardas de papel com sessão
+  viva não puderam ser executados no sandbox — sem credenciais. O caminho
+  "sem Supabase" foi exercitado por completo (build + smoke + 503s).
+- Fluxo ao vivo: guia do owner (`docs/supabase-setup.md` Passos 1–5 + novo
+  Passo 7 para ganhar o papel `admin`).
+- Tables de pedidos/fornecedores continuam ausentes (Fases 5–7) — as páginas
+  admin são honestas quanto a isso.
+
+## F. Dependências pendentes
+
+- **Owner:** executar Passos 1–5 + Passo 7 do guia (Supabase + papel admin).
+- Fase 5: tabelas `orders/order_items/cupons` + checkout reais.
+- Fase 6: pagamentos Mercado Pago (credenciais).
+- Fase 7–8: fornecedores/logística (tabelas + adapters).

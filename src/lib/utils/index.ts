@@ -25,6 +25,18 @@ export function toCents(value: number): number {
   return Math.round(value * 100);
 }
 
+/**
+ * Converte texto em BRL para centavos inteiros.
+ * Aceita "129", "129,90", "129.99" e "1.299,90".
+ */
+export function parseBRLToCents(input: string): number {
+  const trimmed = input.trim();
+  const normalized = trimmed.includes(",")
+    ? trimmed.replace(/\./g, "").replace(",", ".")
+    : trimmed;
+  return Math.round(Number(normalized) * 100);
+}
+
 /** Converte centavos inteiros -> reais (number, 2 casas). */
 export function fromCents(cents: number): number {
   return Math.round(cents) / 100;

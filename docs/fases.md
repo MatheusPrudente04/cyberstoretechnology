@@ -46,3 +46,13 @@
 - Sem credenciais: estados honestos (aviso na tela, 503 na API) — nunca login simulado.
 - Verificação: typecheck 0 · lint 0 · testes 38/38 · build 28 rotas · smoke OK.
 - **Pendente (owner):** executar `docs/supabase-setup.md` p/ validação ao vivo.
+
+## O que foi entregue na Fase 4 (código)
+- Guarda admin em duas camadas: RLS (manager/admin) + `authorizeAdmin`/`getAdminSession` no servidor (layout, páginas e APIs).
+- Dashboard com contagens reais + cards honestos (pedidos → Fase 5/6; fornecedores → Fase 7).
+- CRUD completo de produtos (listar/criar/editar/excluir-lógico) e categorias (exclusão bloqueada com produtos vinculados).
+- Formulários RHF+Zod: preço em R$ → centavos no servidor, specs JSON validado, slug automático.
+- Página Clientes (perfis + papéis, nota LGPD) e Configurações (status do ambiente, sem segredos).
+- Migration 0003 (leitura de perfis/papéis p/ manager) e 4 Route Handlers admin com Zod.
+- Verificação: typecheck 0 · lint 0 · testes 53/53 · build 41 rotas · smoke OK.
+- **Pendente (owner):** Passo 7 do guia (tornar-se admin) + validação ao vivo do CRUD.
