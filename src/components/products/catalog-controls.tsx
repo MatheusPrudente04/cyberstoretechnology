@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { getBrands, type CatalogFilters } from "@/data/catalog";
+import type { CatalogFilters } from "@/lib/data/catalog";
 import { cn } from "@/lib/utils";
 
 export function CatalogControls({
@@ -9,14 +9,15 @@ export function CatalogControls({
   categoria,
   marca,
   ordem,
+  brands,
 }: {
   q?: string;
   categoria?: string;
   marca?: string;
-  ordem: CatalogFilters["ordem"];
+  ordem: NonNullable<CatalogFilters["ordem"]>;
+  brands: string[];
 }) {
   const router = useRouter();
-  const brands = getBrands();
 
   function navigate(updates: Record<string, string | undefined>) {
     const current: Record<string, string | undefined> = {

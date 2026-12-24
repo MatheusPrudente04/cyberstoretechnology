@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
-import { getCategories } from "@/data/catalog";
+import { getCategories } from "@/lib/data/catalog";
 import { siteConfig } from "@/config/site";
 
 // Avaliado no build para não quebrar a pré-renderização estática.
 const currentYear = new Date().getFullYear();
 
-export function SiteFooter() {
-  const categories = getCategories();
+export async function SiteFooter() {
+  const categories = await getCategories();
   return (
     <footer className="border-t border-gray-200 bg-gray-light">
       <Container className="grid gap-10 py-12 md:grid-cols-4">

@@ -4,7 +4,7 @@
 | --- | --- | --- | --- |
 | 1 | Fundação | Ambiente, Next.js, TS, Tailwind, deps, pastas, identidade, env, docs, teste local, git | ✅ Concluída (commit `e315ca2`) |
 | 2 | Frontend | Home, header, menu, categorias, catálogo, produto, carrinho, rodapé | ✅ Concluída (esta entrega) |
-| 3 | Banco e Autenticação | Supabase, Postgres, migrations, RLS, cadastro, login, conta | ⏳ Pendente (requer credenciais) |
+| 3 | Banco e Autenticação | Supabase, Postgres, migrations, RLS, cadastro, login, conta | 🟡 Código entregue; validação ao vivo via `docs/supabase-setup.md` (owner) |
 | 4 | Painel Administrativo | Dashboard, produtos, categorias, fornecedores, pedidos, clientes, config | ⏳ Pendente |
 | 5 | Checkout | Carrinho integrado, endereços, frete, cupons, validação de preços | ⏳ Pendente |
 | 6 | Pagamentos | Mercado Pago, Pix, cartão, webhooks, reembolsos, reconciliação | ⏳ Pendente (requer credenciais) |
@@ -35,3 +35,14 @@
 - Páginas `/categorias`, `/checkout` e `/conta` (stubs honestos apontando a fase real).
 - Catálogo DEMO local em `src/data/catalog.ts` (substituído por Supabase na Fase 3).
 - Verificação: typecheck 0 · lint 0 · testes 23/23 · build OK (22 páginas) · smoke test 200 em todas as rotas.
+
+## O que foi entregue na Fase 3 (código)
+- Migrations SQL: identidade (profiles/user_roles/addresses + trigger + RLS) e catálogo (categories/products/images/variants + RLS) em `supabase/migrations/`.
+- Seed demo gerado por script (`scripts/generate-seed.ts` → `supabase/seed_catalogo_demo.sql`).
+- Supabase SSR: clientes browser/server + `src/proxy.ts` (Next 16) com `getClaims()`.
+- APIs: `/api/auth/register|login|logout|me` (Zod no servidor, pt-BR).
+- Telas: `/login`, `/cadastro` (RHF+Zod) e `/conta` (painel real + logout).
+- Camada de dados do catálogo: Supabase quando configurado, fallback demo marcado.
+- Sem credenciais: estados honestos (aviso na tela, 503 na API) — nunca login simulado.
+- Verificação: typecheck 0 · lint 0 · testes 38/38 · build 28 rotas · smoke OK.
+- **Pendente (owner):** executar `docs/supabase-setup.md` p/ validação ao vivo.

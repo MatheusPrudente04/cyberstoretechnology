@@ -6,15 +6,16 @@ import { Price } from "@/components/products/price";
 import { ProductGallery } from "@/components/products/product-gallery";
 import { ProductPurchasePanel } from "@/components/products/product-purchase-panel";
 import { ProductCard } from "@/components/products/product-card";
-import { getProductBySlug, getRelated, products } from "@/data/catalog";
+import { getProductBySlug, getRelated, getAllSlugs } from "@/lib/data/catalog";
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  const slugs = await getAllSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlug(slug);
   if (!product) return { title: "Produto não encontrado" };
   return { title: product.name, description: product.description };
 }
@@ -25,10 +26,10 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const related = getRelated(slug, 4);
+  const related = await getRelated(slug, 4);
   const hasDiscount =
     typeof product.compareAtCents === "number" && product.compareAtCents > product.priceCents;
   const inStock = product.stock > 0;

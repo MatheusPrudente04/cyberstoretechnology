@@ -127,3 +127,92 @@ next start + smoke      # 200 em /, /produtos, /produtos/[slug] (12 SSG), /carri
 
 - Preços/skus do catálogo DEMO são **dados de desenvolvimento**, marcados como demo no próprio arquivo; serão substituídos por dados reais/importados na Fase 3.
 - Git user/email segue placeholder (`Cyber Store` / `dev@cyberstore.com.br`) — ajustar antes de push real.
+
+---
+
+# Relatório Técnico — Fase 3: Banco e Autenticação (código)
+
+**Status:** 🟡 Código entregue e verificado até o limite sem credenciais;
+**validação ao vivo depende do owner** seguir `docs/supabase-setup.md`.
+
+## A. Escopo entregue
+
+- **Migrations SQL versionadas** (`supabase/migrations/`): identidade
+  (profiles, user_roles, addresses, trigger `handle_new_user`, papéis
+  customer/support/manager/admin) e catálogo (categories, products,
+  product_images, product_variants, constraints de preço em centavos, exclusão
+  lógica). **RLS em 100% das tabelas** com políticas de leitura pública apenas
+  de itens ativos e escrita restrita a manager/admin.
+- **Seed DEMO gerado programaticamente** (`supabase/seed_catalogo_demo.sql` a
+  partir de `scripts/generate-seed.ts`) — marcado como dados de desenvolvimento.
+- **Supabase SSR oficial** (`@supabase/ssr`): clientes browser/server + `proxy.ts`
+  (Next 16 renomeou `middleware.ts` → `proxy.ts`) com refresh de sessão via
+  `getClaims()` (assinatura JWT verificada — nunca `getSession()` no servidor).
+- **APIs Route Handlers**: `POST /api/auth/{register,login,logout}` e
+  `GET /api/auth/me`, com Zod no servidor e mensagens pt-BR.
+- **Telas**: `/login` e `/cadastro` (RHF + Zod + zodResolver), `/conta` (painel
+  com dados reais da sessão + logout; pedidos com estado vazio honesto).
+  `/login` e `/cadastro` são bloqueadas para logados; `/conta` para anônimos.
+- **Camada de dados** (`src/lib/data/catalog.ts`): lê categories/products do
+  Postgres quando configurado; fallback DEMO quando não. Fonte atual é
+  inspecionável (`getCatalogSource()`). Erro de consulta NUNCA cai para demo
+  (mascaramento) — propaga mensagem explicativa.
+- **Estado honesto sem credenciais**: telas mostram "não configurado" com
+  ponteiro para o guia; APIs respondem 503. **Nada de login simulado.**
+
+## B. Arquivos principais
+
+`src/lib/supabase/{config,client,server,proxy}.ts` · `src/proxy.ts` ·
+`src/lib/validations/auth.ts` · `src/lib/data/catalog.ts` ·
+`src/app/api/auth/*` (4 rotas) · `src/app/(auth)/{login,cadastro}/*` ·
+`src/app/conta/page.tsx` · `src/components/auth/*` (5) ·
+`supabase/migrations/*.sql` (2) · `supabase/seed_catalogo_demo.sql` ·
+`scripts/generate-seed.ts` · `tests/unit/{auth-validation,data-catalog}.test.ts` ·
+`docs/supabase-setup.md` (guia do owner) · refactor de páginas p/ dados
+assíncronos (home, produtos, [slug], categorias, footer, nav, controles).
+
+## C. Comandos e resultados
+
+```bash
+npx tsc --noEmit        # 0 erros
+npm run lint            # 0 problemas
+npm run test            # 38/38 (6 formatação + 17 catálogo + 9 auth + 6 data-layer)
+npx next build          # OK — 28 rotas; 4 APIs dinâmicas; Proxy registrado
+next start + smoke      # 200 em /, /produtos, /[slug] (12 SSG), /login, /cadastro,
+                        # /conta, /categorias, /carrinho, /checkout; 404 correto;
+                        # APIs respondem 503 honesto sem Supabase; headers OK
+```
+
+## D. Problemas encontrados e resolvidos
+
+1. **`@supabase/ssr@0.12.7` exige `supabase-js ≥ 2.110.5`** (docs) — instalado
+   2.109.0 no install inicial → atualizado para **2.121.0**.
+2. **`getClaims()` retorna `data` anulável** (`{claims,…} | null`) — 3 erros TS
+   corrigidos com `data?.claims ?? null`.
+3. **Join PostgREST tipado como array** pelo supabase-js sem tipos gerados do
+   DB → cast via `unknown` para `ProductRow` (runtime é objeto to-one).
+4. **Zod v4**: `.max()` não existe após `.pipe()` — e-mail reescrito como
+   `z.string().trim().toLowerCase().pipe(z.email().max(254))` (testado).
+5. **`CatalogFilters` não re-exportado** da camada de dados → adicionado.
+6. **Next 16 (Cache Components)**: `/conta` lê `cookies()` → export
+   `export const instant = false` (segment-config oficial confirmado em
+   `get-page-static-info.js`) permite rota bloqueante sem quebrar o build.
+7. **middleware → proxy**: convenção renomeada no Next 16; criado `src/proxy.ts`
+   conforme doc oficial Supabase + Next.
+
+## E. Limitações desta entrega (transparência)
+
+- O caminho "Supabase configurado" (signup/login reais, leitura do banco,
+  RLS em uso) **não pôde ser executado no sandbox** — sem credenciais. Ele está
+  tipado, lintado, compilado e coberto por contratos de dados, mas a prova
+  ao vivo acontece no Passo 5 do `docs/supabase-setup.md`, pelo owner.
+- Até lá o app roda em modo demo com aviso visível (fonte `demo`).
+- `Node 20` gera warning de depreciação do supabase-js — usar Node 22 LTS.
+
+## F. Dependências pendentes
+
+- **Owner:** criar projeto Supabase → rodar migrations/seed → preencher
+  `.env.local` (Passos 1–5 do guia).
+- Ainda sem tabelas: pedidos, pagamentos, fornecedores, logística, reviews
+  (Fases 5–8) — novas migrations nas respectivas fases.
+- E-mail transacional (Resend) para confirmação/notificações: Fase 8.

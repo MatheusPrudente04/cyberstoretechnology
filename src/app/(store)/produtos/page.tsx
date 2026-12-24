@@ -5,8 +5,9 @@ import { CatalogControls } from "@/components/products/catalog-controls";
 import {
   searchAndFilter,
   getCategoryBySlug,
+  getBrands,
   type CatalogFilters,
-} from "@/data/catalog";
+} from "@/lib/data/catalog";
 
 export const metadata = { title: "Catálogo" };
 
@@ -27,7 +28,7 @@ export default async function CatalogPage({
   const ofertas = sp.ofertas === "1";
   const page = typeof sp.page === "string" ? Number(sp.page) : 1;
 
-  const { items, total, totalPages, page: currentPage } = searchAndFilter({
+  const { items, total, totalPages, page: currentPage } = await searchAndFilter({
     q,
     categoria,
     marca,
@@ -36,7 +37,10 @@ export default async function CatalogPage({
     page,
   });
 
-  const category = categoria ? getCategoryBySlug(categoria) : undefined;
+  const [category, brands] = await Promise.all([
+    categoria ? getCategoryBySlug(categoria) : undefined,
+    getBrands(),
+  ]);
   const hasFilters = Boolean(q || categoria || marca || ofertas || ordem !== "relevancia");
 
   const base = new URLSearchParams();
@@ -61,7 +65,7 @@ export default async function CatalogPage({
       </div>
 
       <div className="mt-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <CatalogControls q={q} categoria={categoria} marca={marca} ordem={ordem} />
+        <CatalogControls q={q} categoria={categoria} marca={marca} ordem={ordem} brands={brands} />
         {hasFilters && (
           <Link href="/produtos" className="text-sm text-brand hover:underline">
             Limpar filtros

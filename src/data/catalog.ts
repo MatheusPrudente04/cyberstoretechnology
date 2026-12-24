@@ -338,9 +338,10 @@ export interface CatalogFilters {
 
 const PAGE_SIZE = 8;
 
-export function searchAndFilter(filters: CatalogFilters) {
+/** Filtra/ordena/pagina uma lista arbitrária de produtos (puro — testável). */
+export function filterProducts(all: DemoProduct[], filters: CatalogFilters) {
   const { q, categoria, marca, ordem = "relevancia", ofertas, precoMin, precoMax, page = 1 } = filters;
-  let result = products.filter((p) => p.active);
+  let result = all.filter((p) => p.active);
 
   if (q) {
     const term = q.toLowerCase();
@@ -381,4 +382,9 @@ export function searchAndFilter(filters: CatalogFilters) {
   const items = result.slice(start, start + PAGE_SIZE);
 
   return { items, total, totalPages, page: safePage, pageSize: PAGE_SIZE };
+}
+
+/** Variante demo: aplica os filtros sobre a lista local (usado nos testes). */
+export function searchAndFilter(filters: CatalogFilters) {
+  return filterProducts(products, filters);
 }

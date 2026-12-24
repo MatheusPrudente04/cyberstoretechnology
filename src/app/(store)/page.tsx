@@ -15,12 +15,13 @@ import { ProductCard } from "@/components/products/product-card";
 import { Newsletter } from "@/components/marketing/newsletter";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
+import type { DemoProduct } from "@/data/catalog";
 import {
   getCategories,
   getFeatured,
   getBestSellers,
   getNewArrivals,
-} from "@/data/catalog";
+} from "@/lib/data/catalog";
 
 const benefits = [
   { icon: Truck, title: "Frete por CEP", text: "Prazo e valor estimados na hora da compra." },
@@ -38,7 +39,7 @@ function ProductRow({
 }: {
   title: string;
   href: string;
-  products: ReturnType<typeof getFeatured>;
+  products: DemoProduct[];
 }) {
   return (
     <section className="py-12">
@@ -59,11 +60,13 @@ function ProductRow({
   );
 }
 
-export default function HomePage() {
-  const categories = getCategories();
-  const featured = getFeatured(4);
-  const bestSellers = getBestSellers(4);
-  const news = getNewArrivals(4);
+export default async function HomePage() {
+  const [categories, featured, bestSellers, news] = await Promise.all([
+    getCategories(),
+    getFeatured(4),
+    getBestSellers(4),
+    getNewArrivals(4),
+  ]);
 
   return (
     <>

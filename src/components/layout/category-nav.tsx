@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { getCategories } from "@/data/catalog";
+import { getCategories } from "@/lib/data/catalog";
 import { cn } from "@/lib/utils";
 
-export function CategoryNav({ activeSlug }: { activeSlug?: string }) {
-  const categories = getCategories();
+export async function CategoryNav({ activeSlug }: { activeSlug?: string }) {
+  const categories = await getCategories();
   return (
     <nav aria-label="Categorias" className="border-b border-gray-200 bg-white">
       <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Card, CardContent } from "@/components/ui/card";
-import { getCategories } from "@/data/catalog";
+import { getCategories } from "@/lib/data/catalog";
 
 export const metadata = { title: "Categorias" };
 
-export default function CategoriasPage() {
-  const categories = getCategories();
+export default async function CategoriasPage() {
+  const categories = await getCategories();
   return (
     <Container className="py-12">
       <h1 className="text-3xl font-bold text-grafite">Categorias</h1>
