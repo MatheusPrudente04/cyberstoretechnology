@@ -2,8 +2,8 @@
 
 | Fase | Nome | Escopo | Status |
 | --- | --- | --- | --- |
-| 1 | Fundação | Ambiente, Next.js, TS, Tailwind, deps, pastas, identidade, env, docs, teste local, git | ✅ Em execução (esta entrega) |
-| 2 | Frontend | Home, header, menu, categorias, catálogo, produto, carrinho, rodapé | ⏳ Pendente |
+| 1 | Fundação | Ambiente, Next.js, TS, Tailwind, deps, pastas, identidade, env, docs, teste local, git | ✅ Concluída (commit `e315ca2`) |
+| 2 | Frontend | Home, header, menu, categorias, catálogo, produto, carrinho, rodapé | ✅ Concluída (esta entrega) |
 | 3 | Banco e Autenticação | Supabase, Postgres, migrations, RLS, cadastro, login, conta | ⏳ Pendente (requer credenciais) |
 | 4 | Painel Administrativo | Dashboard, produtos, categorias, fornecedores, pedidos, clientes, config | ⏳ Pendente |
 | 5 | Checkout | Carrinho integrado, endereços, frete, cupons, validação de preços | ⏳ Pendente |
@@ -25,3 +25,13 @@
 - `.env.example` (placeholders), Prettier, Vitest + teste unitário.
 - Documentação: README, relatorio-tecnico, arquitetura, fases, AGENTS.
 - Repositório git local inicializado e commit realizado.
+
+## O que foi entregue na Fase 2
+- Home completa (hero, categorias, 3 seções de produtos, benefícios, newsletter).
+- Header com busca funcional, badge de carrinho e navegação de categorias.
+- Catálogo `/produtos`: busca, filtros (categoria/marca/ofertas), 5 ordenações, paginação e estado vazio.
+- Página de produto SSG (`generateStaticParams`, 12 slugs): galeria, variante, quantidade, add-to-cart, specs, relacionados, área de avaliações **sem dados fictícios**.
+- Carrinho persistente (`useSyncExternalStore` + localStorage, sync entre abas) e página `/carrinho`.
+- Páginas `/categorias`, `/checkout` e `/conta` (stubs honestos apontando a fase real).
+- Catálogo DEMO local em `src/data/catalog.ts` (substituído por Supabase na Fase 3).
+- Verificação: typecheck 0 · lint 0 · testes 23/23 · build OK (22 páginas) · smoke test 200 em todas as rotas.

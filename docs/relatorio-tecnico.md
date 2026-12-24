@@ -65,3 +65,65 @@ Tudo é preparado no código; nada funciona com dados fictícios como se fossem 
 5. **Webhook do Mercado Pago** exige validação de assinatura.
 6. **Sem credenciais reais:** integrações ficam atrás de interfaces até o owner fornecer dados.
 7. **Escopo gigante:** execução estritamente em fases, sem declarar conclusão sem verificação.
+
+---
+
+# Relatório Técnico — Fase 2: Frontend
+
+**Status:** ✅ Concluída e verificada (2026-12-24)
+**Pré-requisito:** Fase 1 (commit `e315ca2`).
+
+## A. Escopo entregue
+
+- **Home completa:** hero on-brand, atalhos de categoria, 3 carrosséis (destaques, mais vendidos, lançamentos), selos de benefícios e newsletter (capaz de apenas validar — sem envio externo até a Fase 16).
+- **Header:** logo, busca funcional (leva para `/produtos?q=…`), acesso à conta e badge de carrinho com contador.
+- **Navegação por categorias** (barra persistente + página `/categorias`).
+- **Catálogo `/produtos`:** busca, filtro por categoria/marca/ofertas, ordenação (relevância, menor/maior preço, novidades, nome), paginação (8/página), limpar filtros, estado vazio.
+- **Página de produto `/produtos/[slug]`:** galeria, preço com destaque de desconto, seletor de variante, quantidade, estoque, CTA add-to-cart, specs técnicas, relacionados, **área de avaliações sem nenhuma avaliação fictícia** (Cap. 5.4).
+- **Carrinho `/carrinho`:** ilha client com persistência (`localStorage`), subtotal, quantidade, remover, esvaziar, estado vazio.
+- **Rodapé completo** + páginas honestas `/checkout` e `/conta` (stubs que apontam a fase real — sem botões inúteis).
+- **Dados:** catálogo DEMO local (`src/data/catalog.ts`, 12 produtos/10 categorias) claramente marcado para substituição pelo Supabase na Fase 3. **Nenhuma avaliação, rastreio ou integração fictícia.**
+
+## B. Arquivos criados/alterados
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/data/catalog.ts` | Catálogo DEMO + `searchAndFilter` (busca/filtros/ordenação/paginação) |
+| `src/components/cart/cart-provider.tsx` | Store do carrinho via `useSyncExternalStore` + localStorage (sync entre abas) |
+| `src/components/products/{product-card,product-image,price,add-to-cart-button,cart-item,variant-selector,product-gallery,product-purchase-panel,catalog-controls}.tsx` | Componentes de produto |
+| `src/components/layout/{site-header,search-bar,cart-badge,category-nav,site-footer}.tsx` | Layout |
+| `src/components/marketing/newsletter.tsx` | Newsletter (sem envio externo) |
+| `src/app/(store)/page.tsx` | Home completa |
+| `src/app/(store)/produtos/page.tsx` + `loading.tsx` + `[slug]/page.tsx` | Catálogo, skeleton de streaming, produto (SSG) |
+| `src/app/(store)/{categorias,carrinho,checkout}/page.tsx`, `src/app/conta/page.tsx` | Páginas |
+| `tests/unit/catalog.test.ts` | 17 testes do catálogo |
+
+## C. Comandos e resultados
+
+```bash
+npx tsc --noEmit        # 0 erros
+npm run lint            # 0 problemas
+npm run test            # 23/23 (6 formatação + 17 catálogo)
+NODE_OPTIONS=--max-old-space-size=1536 npx next build   # OK — 22 páginas estáticas
+next start + smoke      # 200 em /, /produtos, /produtos/[slug] (12 SSG), /carrinho,
+                        # /categorias, /checkout, /conta; 404 em rota inexistente;
+                        # headers de segurança presentes; busca ?q=teclado retorna resultados
+```
+
+## D. Problemas encontrados e resolvidos
+
+1. **TS2345 em `produtos/page.tsx`:** `CatalogFilters["ordem"]` inclui `undefined` (propriedade opcional) → corrigido com `NonNullable<>`.
+2. **Lint `react-hooks/set-state-in-effect`:** `setState` síncrono em `useEffect` (leitura de localStorage) → reescrito como store externo com `useSyncExternalStore` (snapshot vazio no servidor = hidratação segura + sync entre abas via evento `storage`).
+3. **Build Next 16 (Instant Navigations/Cache Components):** `await searchParams` fora de `<Suspense>` bloqueava a pré-renderização → `loading.tsx` no segmento (Partial Prerender: shell instantâneo + conteúdo dinâmico) e `generateStaticParams` para SSG dos 12 produtos. Doc consultada: `nextjs.org/docs/messages/blocking-prerender-runtime`.
+
+## E. Dependências pendentes
+
+- **Fase 3 (Supabase):** credenciais do owner (URL, anon key, service role) para substituir o catálogo DEMO; imagens reais dos produtos via Storage.
+- **Fase 5/6:** checkout e pagamento reais (o carrinho local é insumo, servidor recalculará preços).
+- **Fase 16:** envio real da newsletter (Resend) — hoje nenhum e-mail sai do navegador.
+- **Avaliações:** apenas após compras reais (Fase 3+); nunca preenchidas manualmente.
+
+## F. Observações
+
+- Preços/skus do catálogo DEMO são **dados de desenvolvimento**, marcados como demo no próprio arquivo; serão substituídos por dados reais/importados na Fase 3.
+- Git user/email segue placeholder (`Cyber Store` / `dev@cyberstore.com.br`) — ajustar antes de push real.

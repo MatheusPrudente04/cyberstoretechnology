@@ -11,8 +11,16 @@ import { Container } from "@/components/ui/container";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
+import { ProductCard } from "@/components/products/product-card";
+import { Newsletter } from "@/components/marketing/newsletter";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
+import {
+  getCategories,
+  getFeatured,
+  getBestSellers,
+  getNewArrivals,
+} from "@/data/catalog";
 
 const benefits = [
   { icon: Truck, title: "Frete por CEP", text: "Prazo e valor estimados na hora da compra." },
@@ -23,7 +31,40 @@ const benefits = [
   { icon: Zap, title: "Tecnologia de ponta", text: "Fones, áudio, gaming e smart home." },
 ];
 
+function ProductRow({
+  title,
+  href,
+  products,
+}: {
+  title: string;
+  href: string;
+  products: ReturnType<typeof getFeatured>;
+}) {
+  return (
+    <section className="py-12">
+      <Container>
+        <div className="flex items-end justify-between">
+          <h2 className="text-2xl font-bold text-grafite">{title}</h2>
+          <Link href={href} className="text-sm font-medium text-brand hover:underline">
+            Ver tudo
+          </Link>
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {products.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
 export default function HomePage() {
+  const categories = getCategories();
+  const featured = getFeatured(4);
+  const bestSellers = getBestSellers(4);
+  const news = getNewArrivals(4);
+
   return (
     <>
       <section className="bg-gradient-to-b from-grafite to-[#0b1220] text-white">
@@ -52,7 +93,28 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="py-16">
+      <section className="py-14">
+        <Container>
+          <h2 className="text-2xl font-bold text-grafite">Compre por categoria</h2>
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {categories.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/produtos?categoria=${c.slug}`}
+                className="group rounded-xl border border-gray-200 bg-white p-5 text-center transition hover:border-brand hover:shadow-md"
+              >
+                <p className="font-medium text-grafite group-hover:text-brand">{c.name}</p>
+              </Link>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <ProductRow title="Produtos em destaque" href="/produtos" products={featured} />
+      <ProductRow title="Mais vendidos" href="/produtos?ordem=maior-preco" products={bestSellers} />
+      <ProductRow title="Lançamentos" href="/produtos?ordem=novidades" products={news} />
+
+      <section className="bg-gray-light py-14">
         <Container>
           <h2 className="text-2xl font-bold text-grafite">Por que comprar na Cyber Store</h2>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -72,6 +134,8 @@ export default function HomePage() {
           </div>
         </Container>
       </section>
+
+      <Newsletter />
     </>
   );
 }
