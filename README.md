@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cyber Store
 
-## Getting Started
+Plataforma própria de **e-commerce de eletrônicos com dropshipping** (Brasil, pt-BR, BRL).
+Desenvolvimento conduzido em fases, conforme o `CONTRATO_CYBER_STORE.md`.
 
-First, run the development server:
+> **Status atual:** Fase 1 — Fundação (este repositório). Catálogo, checkout, pagamentos
+> e painel administrativo são entregues nas fases seguintes (ver `docs/fases.md`).
+
+## Stack (obrigatória — Cap. 3)
+
+- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide React, React Hook Form, Zod.
+- **Backend:** Route Handlers, serviços por domínio, validação Zod, erros padronizados, idempotência, logs estruturados.
+- **Banco:** PostgreSQL + Supabase (Auth, Storage, RLS), migrations versionadas (Fase 3+).
+- **Infra:** Vercel, Cloudflare, GitHub, Resend (Fases posteriores).
+- **Qualidade:** ESLint, Prettier, Vitest, Playwright (Fases posteriores).
+
+## Pré-requisitos
+
+- Node.js **>= 20.9** (usado: v20.20.2)
+- npm (usado: 10.8.2)
+- Git
+
+## Setup local
 
 ```bash
+# 1. Instalar dependências
+npm install
+
+# 2. Variáveis de ambiente (apenas placeholders na Fase 1)
+cp .env.example .env.local
+# Edite .env.local com CREDENCIAIS REAIS quando as integrações forem implementadas.
+
+# 3. Rodar em desenvolvimento
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script | Descrição |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm run start` | Servir o build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Verificação de tipos (`tsc --noEmit`) |
+| `npm run test` | Testes unitários (Vitest) |
+| `npm run test:watch` | Vitest em modo watch |
+| `npm run format` | Prettier (write) |
+| `npm run format:check` | Prettier (check) |
 
-## Learn More
+## Estrutura (resumo — Cap. 4)
 
-To learn more about Next.js, take a look at the following resources:
+```
+cyber-store/
+  public/            imagens, banners, produtos, logo
+  src/
+    app/             (store) (auth) admin conta api
+    components/      ui layout products cart checkout account admin
+    lib/             supabase mercadopago security validations utils
+    services/        products orders payments suppliers shipping customers
+    types/ config/
+  supabase/          migrations seed.sql config.toml
+  tests/             unit integration e2e
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Regras não negociáveis (Cap. 24)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Nunca armazenar CVV, cartão completo ou senhas bancárias.
+- Nunca expor credenciais/segredos no cliente.
+- Nunca confiar no frontend para validar preços, estados de pedido ou papéis.
+- Nunca usar credenciais fictícias como se fossem reais.
+- Nunca declarar tarefa concluída sem verificar a execução.
+- Integrações só entram em produção após o owner fornecer credenciais reais e passar por sandbox.
 
-## Deploy on Vercel
+## Próximas fases
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Ver `docs/fases.md` e `docs/relatorio-tecnico.md`.

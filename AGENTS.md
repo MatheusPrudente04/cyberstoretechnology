@@ -1,17 +1,42 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# AGENTS.md — Cyber Store
 
-## This is NOT the Next.js you know
+Orientações para agentes de coding que trabalham neste repositório.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Stack
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 (CSS-first via `@theme`) · Lucide React · React Hook Form · Zod · Supabase (Fase 3+) · Mercado Pago (Fase 6+).
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## Princípios obrigatórios (CONTRATO Cap. 24)
+1. Não entregar só protótipo visual; entregar funcionalidade real.
+2. Não criar botões sem função.
+3. Não usar pagamentos simulados em produção.
+4. Não criar integrações fictícias.
+5. Não armazenar cartões/CVV/senhas bancárias.
+6. Não expor credenciais (a service-role do Supabase jamais vai ao cliente).
+7. Não ignorar vulnerabilidades.
+8. Não deixar rotas administrativas sem proteção.
+9. Não confiar no cliente para validar operações financeiras (Zod no servidor).
+10. Não usar dados fictícios como reais.
+11. Não criar avaliações falsas.
+12. Não inventar rastreamentos.
+13. Não ignorar erros.
+14. Não remover funcionalidades sem autorização.
+15. Não alterar a arquitetura principal sem justificar.
+16. Documentar integrações.
+17. Código limpo e reutilizável.
+18. Criar testes.
+19. Consultar documentação oficial das versões usadas.
+20. Preservar o padrão visual da Cyber Store.
 
-<!-- END:nextjs-agent-rules -->
+## Fluxo de trabalho
+- Trabalhar em fases (Cap. 23). A Fase 1 é Fundação; as demais vêm após autorização.
+- Ao concluir uma fase: relatar o que foi feito, arquivos, comandos, testes e pendências.
+- Validar com `npm run typecheck`, `npm run lint`, `npm run test` e `npm run build` antes de declarar concluído.
+- Sempre consultar a versão instalada no `package.json` antes de usar APIs.
 
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
+## Padrões de código
+- Caminhos absolutos com alias `@/*` (tsconfig).
+- UI reutilizável em `src/components/ui` (Button via `class-variance-authority`).
+- Utilitários em `src/lib/utils` (`cn`, `formatBRL`, `toCents`, `slugify`).
+- Valores monetários em **centavos inteiros**.
+- Validação de entrada com Zod em `src/lib/validations`.
+- Cores da marca via tokens Tailwind (`brand`, `brand-dark`, `brand-light`, `grafite`, `gray-light`) — definidos em `globals.css`.
