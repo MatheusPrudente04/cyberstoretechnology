@@ -82,14 +82,14 @@ export default async function ContaPage() {
               <p className="font-semibold text-grafite">Meus pedidos</p>
             </div>
             <p className="mt-4 text-sm text-gray-500">
-              Nenhum pedido ainda. Seus pedidos reais aparecerão aqui após o checkout (Fase 5) e
-              a confirmação de pagamento (Fase 6). Não exibimos pedidos de demonstração.
+              Acompanhe seus pedidos reais: itens, endereço, frete e status. Pagamentos são
+              confirmados na Fase 6 (Mercado Pago) — nada de pedidos de demonstração.
             </p>
             <Link
-              href="/produtos"
+              href="/conta/pedidos"
               className="mt-4 inline-block text-sm font-medium text-brand hover:underline"
             >
-              Continuar comprando
+              Ver meus pedidos
             </Link>
           </CardContent>
         </Card>

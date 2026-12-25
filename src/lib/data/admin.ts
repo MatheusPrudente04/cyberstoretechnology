@@ -130,6 +130,52 @@ export async function adminListCustomers(): Promise<AdminCustomer[]> {
   }));
 }
 
+export type AdminCoupon = {
+  id: string;
+  code: string;
+  type: string;
+  value: number;
+  min_order_cents: number | null;
+  max_redemptions: number | null;
+  redeemed_count: number;
+  expires_at: string | null;
+  active: boolean;
+  created_at: string;
+};
+
+export async function adminListCoupons(): Promise<AdminCoupon[]> {
+  const supabase = await sb();
+  const { data, error } = await supabase
+    .from("coupons")
+    .select(
+      "id, code, type, value, min_order_cents, max_redemptions, redeemed_count, expires_at, active, created_at",
+    )
+    .order("created_at", { ascending: false });
+  throwIf(error, "cupons");
+  return (data ?? []) as unknown as AdminCoupon[];
+}
+
+export type AdminShippingRate = {
+  id: string;
+  cep_start: string;
+  cep_end: string;
+  base_cents: number;
+  per_kg_cents: number;
+  estimated_days: number | null;
+  active: boolean;
+  created_at: string;
+};
+
+export async function adminListShippingRates(): Promise<AdminShippingRate[]> {
+  const supabase = await sb();
+  const { data, error } = await supabase
+    .from("shipping_rates")
+    .select("id, cep_start, cep_end, base_cents, per_kg_cents, estimated_days, active, created_at")
+    .order("cep_start", { ascending: true });
+  throwIf(error, "tarifas");
+  return (data ?? []) as unknown as AdminShippingRate[];
+}
+
 /** Mapeia o payload validado (camelCase) para as colunas do Postgres (snake_case). */
 export function toProductDbFields(p: {
   name: string;

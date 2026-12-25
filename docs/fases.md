@@ -56,3 +56,14 @@
 - Migration 0003 (leitura de perfis/papéis p/ manager) e 4 Route Handlers admin com Zod.
 - Verificação: typecheck 0 · lint 0 · testes 53/53 · build 41 rotas · smoke OK.
 - **Pendente (owner):** Passo 7 do guia (tornar-se admin) + validação ao vivo do CRUD.
+
+## O que foi entregue na Fase 5 (código)
+- Migration 0004: `orders` (com endereço congelado), `order_items`, `coupons`, `coupon_redemptions`, `shipping_rates` + RLS; seed de fretes DEMO (3 faixas).
+- Dinheiro só no servidor: funções SQL `get_freight_info`, `validate_coupon`, `quote_order` (cotação sem gravação) e `create_order` (transação: valida, recalcula, baixa estoque, grava snapshot e endereço; rollback em falha).
+- APIs `POST /api/checkout/quote` e `POST /api/orders` (sessão obrigatória na criação; Zod na forma, SQL no valor).
+- Checkout real `/checkout` (login obrigatório via página + proxy): itens → cotação server-side, endereço, CEP, cupom, frete/desconto visíveis antes de confirmar; pedido nasce `pending_payment` com aviso do pagamento na Fase 6.
+- Pedidos do cliente `/conta/pedidos` e `/conta/pedidos/[número]` (RLS: só os seus; staff vê todos).
+- Painel: `/admin/pedidos` real, `/admin/cupons` e `/admin/fretes` (criar/excluir, RHF+Zod, R$→centavos no servidor), nav com Cupons e Fretes.
+- Testes de SQL com PGlite (26) + validações de vendas (24) → **103/103**; build 51 rotas; smoke OK.
+- Corrigido bug antigo da migration 0001 (`has_role` antes de `user_roles`) — só executável via harness local.
+- **Pendente (owner):** rodar migrations 0003/0004 + seeds no Supabase e validar o checkout ao vivo.

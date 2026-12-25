@@ -307,3 +307,104 @@ next start + smoke      # 200 em todas as 9 páginas admin com aviso honesto;
 - Fase 5: tabelas `orders/order_items/cupons` + checkout reais.
 - Fase 6: pagamentos Mercado Pago (credenciais).
 - Fase 7–8: fornecedores/logística (tabelas + adapters).
+
+---
+
+# Fase 5 — Checkout e Pedidos (código)
+
+## A. Escopo entregue
+
+- **Migration 0004** (`supabase/migrations/20261224000004_checkout.sql`):
+  tabelas `orders` (com snapshot de endereço), `order_items`, `coupons`,
+  `coupon_redemptions`, `shipping_rates` — todas com RLS; `user_roles` ganhou
+  `support` no enum de papéis (via alter type nesta migration).
+- **Dinheiro 100% no servidor**, em funções SQL (`SECURITY DEFINER`):
+  - `get_freight_info(cep, peso_g)` → tarifa da faixa de CEP
+    (`base + ceil(kg) × por_kg`, mínimo 1 kg);
+  - `validate_coupon(código, subtotal)` → percentual ≤100, fixo em centavos,
+    pedido mínimo, expiração e limite de usos;
+  - `quote_order(itens, cep, cupom)` → cotação **sem gravação** (relê produtos,
+    estoque, frete e cupom do banco; o frontend nunca envia preços);
+  - `create_order(...)` → transação única: valida endereço/estoque/cupom,
+    recalcula tudo, baixa estoque com `for update`, grava pedido + itens
+    (snapshot de nome/preço) e salva o endereço em `addresses`; falha =
+    rollback total.
+- **APIs**: `POST /api/checkout/quote` (cotação) e `POST /api/orders`
+  (criação; exige sessão via `getClaims`). Handler só valida a forma (Zod) e
+  mapeia erros; o resto é SQL.
+- **Checkout real** `/checkout`: itens do carrinho → cotação server-side com
+  debounce, endereço (RHF+Zod), CEP, cupom, resumo com frete/desconto visíveis
+  **antes** de confirmar; pedido nasce `pending_payment` com aviso honesto de
+  que o pagamento (Mercado Pago) é a Fase 6. Login obrigatório (página + proxy).
+- **Pedidos do cliente**: `/conta/pedidos` (lista) e `/conta/pedidos/[número]`
+  (detalhe com itens, endereço congelado, totais e aviso de pagamento
+  pendente). RLS: cliente vê só os seus; staff vê todos.
+- **Painel admin**: `/admin/pedidos` (lista real com cliente e status),
+  `/admin/cupons` + `/admin/fretes` (CRUD criar/excluir) com formulários
+  RHF+Zod (R$ → centavos no servidor); nav atualizada.
+- **Seed de fretes DEMO** (`supabase/seed_fretes_demo.sql`): 3 faixas de CEP
+  marcadas como exemplo — sem tarifa inventada em produção.
+- **Testes de SQL reais**: harness `tests/sql/` executa as 4 migrations em
+  **PGlite** (Postgres 19 em WASM, devDep) com stub do schema `auth`, RLS e
+  papéis — valida triggers, políticas, frete, cupons, snapshot, rollback e
+  baixa de estoque sem precisar de um Postgres externo.
+
+## B. Arquivos principais
+
+- `supabase/migrations/20261224000004_checkout.sql` · `supabase/seed_fretes_demo.sql`
+- `src/lib/validations/sales.ts` (endereço/pedido/cupom/tarifa + parsers)
+- `src/lib/data/orders.ts` · `src/lib/data/admin.ts` (+cupons/tarifas)
+- `src/app/api/checkout/quote/route.ts` · `src/app/api/orders/route.ts`
+- `src/app/api/admin/coupons/route.ts` + `[id]/route.ts`
+- `src/app/api/admin/shipping-rates/route.ts` + `[id]/route.ts`
+- `src/app/(store)/checkout/page.tsx` + `src/components/checkout/checkout-client.tsx`
+- `src/app/conta/pedidos/page.tsx` + `[id]/page.tsx`
+- `src/app/admin/{pedidos,cupons,cupons/novo,fretes,fretes/novo}/page.tsx`
+- `src/components/admin/{coupon-form,rate-form}.tsx` · `admin-nav.tsx` (+Cupons/Fretes)
+- `src/lib/supabase/proxy.ts` (+`/checkout` protegido)
+- `tests/sql/checkout-sql.test.ts` (26 testes) · `tests/unit/sales-validation.test.ts` (24)
+
+## C. Comandos e resultados
+
+```bash
+npx tsc --noEmit                 # 0 erros
+npm run lint                      # 0 erros (4 warnings React Compiler × RHF watch)
+npx vitest run                    # 103/103 (53 anteriores + 24 vendas + 26 SQL)
+npm run build                     # OK — 51 rotas
+next start -p 3100 + curl smoke   # páginas 200 com aviso honesto; APIs 503 "Supabase não configurado"
+```
+
+## D. Problemas encontrados e resolvidos
+
+1. **Bug antigo (Fase 1) na migration 0001**: `has_role(target public.user_role)`
+   era criada antes da tabela `user_roles` — funções `language sql` são
+   validadas na criação e falhavam. Descoberto pelo harness PGlite (nunca foi
+   executado ao vivo). Corrigido movendo a criação de `user_roles` para antes
+   da função.
+2. **Endereço no pedido**: decisão corrigida para congelar o endereço
+   **dentro** do `orders` (snapshot) e ainda gravar em `addresses` p/ reuso.
+3. PGlite `query()` sem genérico devolve `rows: unknown[]` → genéricos
+   explícitos no harness.
+4. `parseCouponForm`: validação de validade no futuro adicionada (teste
+   pegou a lacuna).
+
+## E. Limitações desta entrega (transparência)
+
+- Sem projeto Supabase no sandbox: o caminho ao vivo (RPC `quote_order`/
+  `create_order` contra PostgREST, RLS real, cotação no navegador) depende do
+  owner rodar `docs/supabase-setup.md` (Passos 1–5 + 7, agora com as
+  migrations 0003/0004 e os dois seeds).
+- Cupons e tarifas: **criar/excluir** no painel; edição de linha usa o mesmo
+  backend (DELETE + recriar) — PUT de edição fica para iterações futuras se
+  necessário.
+- `redeemed_count` só incrementa no pagamento confirmado (Fase 6); por isso a
+  coluna existe desde já com contagem em 0.
+- Frete é **tarifa por faixa de CEP + peso** (tabela `shipping_rates`), sem
+  cotação de transportadora — transportadora/adapter é Fase 7–8.
+
+## F. Dependências pendentes
+
+- **Owner:** Passos 1–5 + 7 do guia, incluindo as migrations 0003/0004 e os
+  seeds (catálogo + fretes) — depois, testar checkout ao vivo.
+- **Fase 6:** Mercado Pago (credenciais), webhook e baixa do `redeemed_count`.
+- Git com `Cyber Store` / `dev@cyberstore.com.br` (placeholder) — ajustar p/ dados reais antes do push.

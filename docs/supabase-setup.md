@@ -13,7 +13,10 @@ simulado.
 | --- | --- |
 | Migration 0001 — identidade (profiles, user_roles, addresses, trigger, RLS) | `supabase/migrations/20261224000001_identidade.sql` |
 | Migration 0002 — catálogo (categories, products, images, variants, RLS) | `supabase/migrations/20261224000002_catalogo.sql` |
+| Migration 0003 — leitura admin (perfis/papéis p/ manager) | `supabase/migrations/20261224000003_politicas_admin_fase4.sql` |
+| Migration 0004 — checkout (orders, order_items, coupons, shipping_rates + funções) | `supabase/migrations/20261224000004_checkout.sql` |
 | Seed DEMO (gerado, não edite à mão) | `supabase/seed_catalogo_demo.sql` |
+| Seed de fretes DEMO (3 faixas de CEP — edite no painel após rodar) | `supabase/seed_fretes_demo.sql` |
 | Clientes Supabase (browser/server) + proxy de sessão | `src/lib/supabase/*`, `src/proxy.ts` |
 | APIs: registro, login, logout, sessão | `src/app/api/auth/*` |
 | Telas: `/login`, `/cadastro`, `/conta` | `src/app/(auth)/*`, `src/app/conta/*` |
@@ -52,10 +55,14 @@ clique em **Run** — nesta ordem:
 
 1. `supabase/migrations/20261224000001_identidade.sql`
 2. `supabase/migrations/20261224000002_catalogo.sql`
-3. `supabase/seed_catalogo_demo.sql` ← **dados de demonstração** (dev)
+3. `supabase/migrations/20261224000003_politicas_admin_fase4.sql`
+4. `supabase/migrations/20261224000004_checkout.sql`
+5. `supabase/seed_catalogo_demo.sql` ← **dados de demonstração** (dev)
+6. `supabase/seed_fretes_demo.sql` ← **tarifas de frete de exemplo** (dev; edite
+   em *Fretes* no painel ou substitua pelas tarifas reais antes de vender)
 
-Verificação: em **Table Editor**, `categories` deve ter 10 linhas e `products`
-12 linhas.
+Verificação: em **Table Editor**, `categories` deve ter 10 linhas, `products`
+12 linhas e `shipping_rates` 3 linhas.
 
 > As migrations são versionadas: cada arquivo roda uma única vez. Se algo falhar
 > no meio, corrija e rode só o restante (ou recrie o projeto — é dev).

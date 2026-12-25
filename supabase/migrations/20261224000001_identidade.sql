@@ -18,6 +18,20 @@ begin
 end;
 $$;
 
+-- ------------------------------------------------------------
+-- user_roles: papel de acesso por usuário
+-- ------------------------------------------------------------
+create table public.user_roles (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  role public.user_role not null default 'customer',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create trigger user_roles_set_updated_at
+  before update on public.user_roles
+  for each row execute function public.set_updated_at();
+
 -- Verifica o papel do usuário logado.
 -- SECURITY DEFINER: lê user_roles sem passar pela RLS dela (evita recursão).
 create or replace function public.has_role(target public.user_role)
@@ -51,19 +65,6 @@ create trigger profiles_set_updated_at
   before update on public.profiles
   for each row execute function public.set_updated_at();
 
--- ------------------------------------------------------------
--- user_roles: papel de acesso por usuário
--- ------------------------------------------------------------
-create table public.user_roles (
-  user_id uuid primary key references auth.users (id) on delete cascade,
-  role public.user_role not null default 'customer',
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-create trigger user_roles_set_updated_at
-  before update on public.user_roles
-  for each row execute function public.set_updated_at();
 
 -- ------------------------------------------------------------
 -- addresses: endereços de entrega (usados no checkout — Fase 5)

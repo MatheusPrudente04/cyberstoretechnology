@@ -48,7 +48,9 @@ export async function updateSession(request: NextRequest) {
   const claims = data?.claims ?? null;
 
   const isAuthPage = request.nextUrl.pathname === "/login" || request.nextUrl.pathname === "/cadastro";
-  const isProtected = request.nextUrl.pathname.startsWith("/conta");
+  const isProtected =
+    request.nextUrl.pathname.startsWith("/conta") ||
+    request.nextUrl.pathname.startsWith("/checkout");
 
   // Usuário logado em página de auth → painel.
   if (claims && isAuthPage) {

@@ -11,6 +11,8 @@ const items = [
   { href: "/admin/categorias", label: "Categorias" },
   { href: "/admin/clientes", label: "Clientes" },
   { href: "/admin/pedidos", label: "Pedidos" },
+  { href: "/admin/cupons", label: "Cupons" },
+  { href: "/admin/fretes", label: "Fretes" },
   { href: "/admin/fornecedores", label: "Fornecedores" },
   { href: "/admin/configuracoes", label: "Configurações" },
 ];
