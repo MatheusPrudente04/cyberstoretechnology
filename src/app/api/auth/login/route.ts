@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { cookies } from "next/headers";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { requireSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
 import { loginSchema } from "@/lib/validations/auth";
 
 
@@ -33,8 +34,24 @@ export async function POST(request: Request) {
 
   const { email, password } = parsed.data;
 
+  // Cookies de sessão são coletados aqui e anexados DIRETAMENTE à resposta.
+  // (Gravar via cookies() e devolver um NextResponse novo pode perder o cookie.)
+  const pendingCookies: Array<{ name: string; value: string; options?: CookieOptions }> = [];
+
   try {
-    const supabase = await createClient();
+    const { url, publishableKey } = requireSupabaseConfig();
+    const cookieStore = await cookies();
+    const supabase = createServerClient(url, publishableKey, {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          pendingCookies.push(...cookiesToSet);
+        },
+      },
+    });
+
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
@@ -47,10 +64,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: message }, { status: 401 });
     }
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       ok: true,
       user: { id: data.user.id, email: data.user.email },
     });
+    for (const { name, value, options } of pendingCookies) {
+      response.cookies.set(name, value, options);
+    }
+    return response;
   } catch (err) {
     console.error("[auth/login]", err);
     return NextResponse.json({ ok: false, error: "Erro interno ao entrar." }, { status: 500 });
