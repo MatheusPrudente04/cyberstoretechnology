@@ -8,6 +8,7 @@ import { LogoutButton } from "@/components/auth/logout-button";
 import { PageBackBar } from "@/components/layout/page-back-bar";
 import { SupabaseNotConfigured } from "@/components/auth/not-configured";
 import { getAdminSession } from "@/lib/auth/admin";
+import { getMfaState } from "@/lib/auth/mfa";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 /**
@@ -37,6 +38,10 @@ async function AdminShell({ children }: { children: ReactNode }) {
   const session = await getAdminSession();
   if (!session) redirect("/login");
   if (session.role !== "manager" && session.role !== "admin") redirect("/conta");
+
+  // Painel exige verificação em dois fatores nesta sessão (aal2).
+  const mfa = await getMfaState();
+  if (mfa.aal !== "aal2") redirect("/admin-seguranca");
 
   return (
     <div className="min-h-screen bg-gray-light">

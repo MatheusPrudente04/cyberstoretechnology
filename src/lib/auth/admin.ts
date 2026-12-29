@@ -47,6 +47,12 @@ export async function authorizeAdmin(): Promise<AdminAuthResult> {
     return { ok: false, status: 403, error: "Acesso restrito a administradores." };
   }
 
+  // MFA obrigatória: a sessão precisa ter fator verificado (aal2).
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.currentLevel !== "aal2") {
+    return { ok: false, status: 403, error: "Verificação em dois fatores necessária." };
+  }
+
   return { ok: true, userId: claims.sub, role: roleRow.role };
 }
 
