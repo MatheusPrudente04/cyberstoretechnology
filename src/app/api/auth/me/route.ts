@@ -1,7 +1,6 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-
 
 /**
  * GET /api/auth/me — usuário autenticado (ou 401).
@@ -9,6 +8,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
  * Nunca confie em getSession() para decisões de segurança.
  */
 export async function GET() {
+  await connection();
+
   if (!isSupabaseConfigured()) {
     return NextResponse.json(
       { authenticated: false, error: "Supabase não configurado." },
