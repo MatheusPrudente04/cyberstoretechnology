@@ -58,7 +58,7 @@ beforeAll(async () => {
   // ---- migrations reais, em ordem ----
   const dir = path.join(process.cwd(), "supabase", "migrations");
   const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
-  expect(files.length).toBe(4);
+  expect(files.length).toBe(5); // 0001–0005 (0005 = grants de tabela)
   for (const f of files) {
     await db.exec(readFileSync(path.join(dir, f), "utf8"));
   }
