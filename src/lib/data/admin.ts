@@ -249,7 +249,10 @@ export async function adminStats(): Promise<AdminStats> {
     if (r.error) {
       const e = r.error;
       const detail = [e.code, e.message, e.details, e.hint].filter(Boolean).join(" | ");
-      throw new Error(`Falha ao calcular estatísticas: ${detail || "erro sem detalhes do Supabase"}`);
+      // Contagens usam HEAD (sem corpo): o erro pode vir sem mensagem, então o status HTTP entra no diagnóstico.
+      throw new Error(
+        `Falha ao calcular estatísticas (HTTP ${r.status ?? "?"}): ${detail || "sem detalhes do Supabase"}`,
+      );
     }
   }
 
