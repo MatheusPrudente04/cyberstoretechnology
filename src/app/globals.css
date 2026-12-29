@@ -128,3 +128,42 @@
     animation: none;
   }
 }
+
+/* =========================================================
+   Tema escuro da loja (escopo .theme-dark): estilo de loja de
+   eletrônicos. Troca fundos/textos claros dos componentes só
+   dentro da área da loja e da conta; o admin continua claro.
+   ========================================================= */
+.theme-dark {
+  color: #e2e8f0;
+  background-color: #050a1a;
+}
+.theme-dark .text-grafite {
+  color: #f8fafc;
+}
+.theme-dark .text-gray-400,
+.theme-dark .text-gray-500,
+.theme-dark .text-gray-600 {
+  color: #94a3b8;
+}
+.theme-dark .text-gray-700,
+.theme-dark .text-gray-800 {
+  color: #cbd5e1;
+}
+.theme-dark .bg-white {
+  background-color: rgb(15 23 42 / 0.72);
+}
+.theme-dark .bg-gray-light {
+  background-color: rgb(255 255 255 / 0.04);
+}
+.theme-dark .border-gray-100,
+.theme-dark .border-gray-200,
+.theme-dark .border-gray-300 {
+  border-color: rgb(0 216 240 / 0.18);
+}
+.theme-dark .hover\:bg-gray-light:hover {
+  background-color: rgb(255 255 255 / 0.08);
+}
+.theme-dark .shadow-sm {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}

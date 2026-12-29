@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { PageBackBar } from "@/components/layout/page-back-bar";
+import { CyberBackdrop } from "@/components/layout/cyber-backdrop";
 
 /**
  * Área do cliente: botão "Voltar" em todas as telas de conta/pedidos.
@@ -8,11 +9,14 @@ import { PageBackBar } from "@/components/layout/page-back-bar";
  */
 export default function ContaLayout({ children }: { children: ReactNode }) {
   return (
-    <>
-      <Suspense fallback={null}>
-        <PageBackBar />
-      </Suspense>
-      {children}
-    </>
+    <div className="theme-dark relative min-h-screen">
+      <CyberBackdrop fixed />
+      <div className="relative z-10">
+        <Suspense fallback={null}>
+          <PageBackBar />
+        </Suspense>
+        {children}
+      </div>
+    </div>
   );
 }
