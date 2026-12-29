@@ -13,6 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { ProductCard } from "@/components/products/product-card";
 import { Newsletter } from "@/components/marketing/newsletter";
+import { CyberBackdrop } from "@/components/layout/cyber-backdrop";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
 import type { DemoProduct } from "@/data/catalog";
@@ -70,8 +71,9 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="bg-gradient-to-b from-grafite to-[#0b1220] text-white">
-        <Container className="py-20 text-center md:py-28">
+      <section className="relative overflow-hidden bg-gradient-to-b from-grafite to-[#0b1220] text-white">
+        <CyberBackdrop />
+        <Container className="relative py-20 text-center md:py-28">
           <Badge className="bg-brand-light/20 text-brand-light">
             Eletrônicos & Dropshipping
           </Badge>

@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { PageBackBar } from "@/components/layout/page-back-bar";
 import { SupabaseNotConfigured } from "@/components/auth/not-configured";
 import { getAdminSession } from "@/lib/auth/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -62,6 +64,7 @@ async function AdminShell({ children }: { children: ReactNode }) {
         </Container>
         <AdminNav />
       </header>
+      <Suspense fallback={null}><PageBackBar /></Suspense>
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
     </div>
   );

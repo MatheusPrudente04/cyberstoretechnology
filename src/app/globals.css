@@ -6,10 +6,13 @@
    reflete em todo o projeto.
    ========================================================= */
 @theme {
-  --color-grafite: #101827;
-  --color-brand: #2563eb;
-  --color-brand-dark: #1d4ed8;
-  --color-brand-light: #60a5fa;
+  /* Paleta extraída da logo oficial (public/brand/logo-cyberstore.jpeg) */
+  --color-grafite: #050a1a;
+  --color-brand: #0078f0;
+  --color-brand-dark: #0060c8;
+  --color-brand-light: #00a8f0;
+  --color-neon: #00d8f0;
+  --color-steel: #f0f0f0;
   --color-gray-light: #f1f5f9;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
@@ -19,7 +22,7 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #101827;
+  --foreground: #050a1a;
 }
 
 @layer base {
@@ -39,5 +42,89 @@
   :focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
+  }
+}
+
+/* =========================================================
+   Animações da marca (CSS puro, respeitam reduced-motion)
+   ========================================================= */
+@keyframes cyber-grid-move {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 64px 64px, 64px 64px; }
+}
+@keyframes cyber-glow-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.55; }
+  50% { transform: translate(40px, -30px) scale(1.15); opacity: 0.85; }
+}
+@keyframes cyber-scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+@keyframes cyber-pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(0 216 240 / 0.55); }
+  100% { box-shadow: 0 0 0 14px rgb(0 216 240 / 0); }
+}
+
+.cyber-backdrop {
+  background-image:
+    linear-gradient(rgb(0 216 240 / 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 216 240 / 0.09) 1px, transparent 1px);
+  background-size: 64px 64px;
+  animation: cyber-grid-move 14s linear infinite;
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+}
+.cyber-glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  pointer-events: none;
+  animation: cyber-glow-drift 12s ease-in-out infinite;
+}
+.cyber-scanline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent, rgb(0 216 240 / 0.12), transparent);
+  height: 30%;
+  animation: cyber-scan 6s linear infinite;
+  pointer-events: none;
+}
+.nav-link {
+  position: relative;
+  transition: color 200ms ease;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-brand), var(--color-neon));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 250ms ease;
+  border-radius: 2px;
+}
+.nav-link:hover::after,
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+.btn-glow:hover {
+  animation: cyber-pulse-ring 1.2s ease-out infinite;
+}
+.back-btn:hover .back-arrow {
+  transform: translateX(-4px);
+}
+.back-arrow {
+  transition: transform 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cyber-backdrop,
+  .cyber-glow,
+  .cyber-scanline::after,
+  .btn-glow:hover {
+    animation: none;
   }
 }
