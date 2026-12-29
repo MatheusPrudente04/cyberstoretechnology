@@ -6,12 +6,11 @@ import { Price } from "@/components/products/price";
 import { ProductGallery } from "@/components/products/product-gallery";
 import { ProductPurchasePanel } from "@/components/products/product-purchase-panel";
 import { ProductCard } from "@/components/products/product-card";
-import { getProductBySlug, getRelated, getAllSlugs } from "@/lib/data/catalog";
+import { getProductBySlug, getRelated } from "@/lib/data/catalog";
 
-export async function generateStaticParams() {
-  const slugs = await getAllSlugs();
-  return slugs.map((slug) => ({ slug }));
-}
+// Sem generateStaticParams: os produtos são renderizados sob demanda.
+// Pré-gerar rotas exige ao menos um produto no banco (Cache Components),
+// e o catálogo pode estar vazio no início.
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
