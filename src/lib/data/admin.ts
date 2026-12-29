@@ -246,7 +246,11 @@ export async function adminStats(): Promise<AdminStats> {
   ]);
 
   for (const r of [total, active, outOfStock, categories, customers]) {
-    if (r.error) throw new Error(`Falha ao calcular estatísticas: ${r.error.message}`);
+    if (r.error) {
+      const e = r.error;
+      const detail = [e.code, e.message, e.details, e.hint].filter(Boolean).join(" | ");
+      throw new Error(`Falha ao calcular estatísticas: ${detail || "erro sem detalhes do Supabase"}`);
+    }
   }
 
   return {
